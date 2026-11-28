@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1e3c72">
+  <meta name="robots" content="noindex, nofollow">
+  <title>فرم گزارش شرایط و اعمال ناایمن</title>
+  <link rel="icon" type="image/png" href="icons/favicon-32.png">
+  <link href="assets/vazirmatn/Vazirmatn.css" rel="stylesheet">
+  <style>
+    :root { --copper: #C0611A; --copper-dark: #8a4a12; --copper-light: #FAD7A8; --bg: #F5F6FA; --text: #222; --muted: #777; --red: #E74C3C; --green: #2ecc71; --navy: #1e3c72; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Vazirmatn', Tahoma, sans-serif; background: var(--bg); color: var(--text); line-height: 1.8; padding-bottom: 40px; }
+    .top { background: linear-gradient(135deg, var(--navy), #2a5298); color: #fff; padding: 22px 18px 26px; text-align: center; }
+    .top h1 { font-size: 18px; font-weight: 800; line-height: 1.7; }
+    .wrap { max-width: 640px; margin: -14px auto 0; padding: 0 14px; }
+    .card { background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+    .intro { font-size: 13px; color: #444; line-height: 2.1; }
+    .intro b { color: var(--copper-dark); }
+    .q-title { font-size: 14px; font-weight: 800; margin-bottom: 4px; }
+    .q-title .req { color: var(--red); margin-right: 4px; }
+    .q-help { font-size: 12px; color: var(--muted); margin-bottom: 12px; line-height: 1.9; }
+    .opt { display: flex; align-items: flex-start; gap: 10px; padding: 12px 12px; border: 1px solid #e6e8ee; border-radius: 12px; margin-bottom: 8px; cursor: pointer; font-size: 13.5px; }
+    .opt input { margin-top: 5px; width: 18px; height: 18px; accent-color: var(--copper); flex-shrink: 0; }
+    .opt.sel { border-color: var(--copper); background: #FFF6EC; }
+    .opt small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .opt.urg-urgent.sel { border-color: var(--red); background: #FDEDEC; }
+    .other-input, textarea { width: 100%; padding: 12px 14px; border: 1px solid #dfe3ea; border-radius: 12px; font-family: inherit; font-size: 14px; background: #fff; }
+    .other-input { margin: 0 0 8px; }
+    textarea { min-height: 120px; resize: vertical; line-height: 1.9; }
+    .counter { text-align: left; font-size: 11px; color: var(--muted); margin-top: 4px; direction: ltr; }
+    .photo-row { display: flex; gap: 10px; align-items: center; }
+    .btn { border: 0; border-radius: 12px; padding: 13px 16px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .btn-photo { background: #EEF2F8; color: var(--navy); flex: 1; }
+    .btn-submit { width: 100%; background: linear-gradient(135deg, var(--copper), var(--copper-dark)); color: #fff; font-size: 16px; padding: 16px; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .thumb { position: relative; width: 120px; height: 120px; border-radius: 12px; overflow: hidden; margin-top: 12px; background: #eee; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .thumb button { position: absolute; top: 5px; left: 5px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: rgba(0,0,0,.65); color: #fff; font-size: 15px; cursor: pointer; }
+    .err { background: #FDEDEC; color: #922B21; border-radius: 12px; padding: 12px 14px; font-size: 13px; margin-bottom: 14px; display: none; line-height: 1.9; }
+    .state { text-align: center; padding: 38px 20px; }
+    .state .ico { font-size: 54px; margin-bottom: 12px; }
+    .state h2 { font-size: 17px; margin-bottom: 8px; }
+    .state p { font-size: 13px; color: var(--muted); line-height: 2; }
+    .hp { position: absolute; left: -9999px; top: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    .invalid-field { border-color: var(--red) !important; }
+    .spin { display: inline-block; width: 18px; height: 18px; border: 3px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: sp 0.8s linear infinite; vertical-align: middle; margin-left: 8px; }
+    @keyframes sp { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="top"><h1>فرم گزارش شرایط و اعمال ناایمن</h1></div>
+  <div class="wrap">
+    <div id="stLoading" class="card state"><div class="ico">⏳</div><p>در حال بارگذاری فرم...</p></div>
+    <div id="stBadKey" class="card state" style="display:none"><div class="ico">🔒</div><h2>لینک نامعتبر است</h2><p>این لینک نامعتبر یا منسوخ شده است. لطفاً QR کد را دوباره اسکن کنید یا از مسئول HSE لینک جدید بخواهید.</p></div>
+    <div id="stDisabled" class="card state" style="display:none"><div class="ico">⏸️</div><h2>ارسال گزارش موقتاً غیرفعال است</h2><p>لطفاً بعداً دوباره تلاش کنید یا موضوع را به‌صورت حضوری به واحد HSE اطلاع دهید.</p></div>
+    <div id="stNet" class="card state" style="display:none"><div class="ico">📶</div><h2>اتصال برقرار نشد</h2><p>برای ارسال گزارش به اینترنت نیاز است. اتصال خود را بررسی کنید و دوباره تلاش کنید.</p><br><button class="btn btn-photo" onclick="init()">تلاش مجدد</button></div>
+    <div id="stDone" class="card state" style="display:none"><div class="ico">✅</div><h2>گزارش شما ثبت شد</h2><p>از همکاری شما سپاسگزاریم.</p><br><button class="btn btn-photo" onclick="resetForm()">ثبت گزارش دیگر</button></div>
+
+    <div id="formArea" style="display:none">
+      <div class="card intro">
+        <b>همکار گرامی،</b><br>
+        در صورت مشاهده هرگونه شرایط ناایمن، عمل ناایمن، نقص تجهیزات، شبه‌حادثه یا سایر موارد مؤثر بر ایمنی، لطفاً موضوع را از طریق این فرم گزارش نمایید.<br>
+        هدف از این فرم گزارش، شناسایی و رفع عوامل خطر و پیشگیری از حوادث می‌باشد.<br>
+        <b>این فرم بدون دریافت مشخصات فردی گزارش‌دهنده تکمیل می‌شود.</b>
+      </div>
+
+      <div class="err" id="errBox"></div>
+
+      <div class="card" id="qLocation">
+        <div class="q-title">محل مشاهده مورد ناایمن <span class="req">*</span></div>
+        <div id="locList"></div>
+        <input class="other-input" id="locOther" placeholder="محل را بنویسید..." style="display:none" maxlength="100">
+      </div>
+
+      <div class="card" id="qKind">
+        <div class="q-title">نوع مورد مشاهده‌شده را مشخص نمایید <span class="req">*</span></div>
+        <div id="kindList"></div>
+        <input class="other-input" id="kindOther" placeholder="نوع مورد را بنویسید..." style="display:none" maxlength="100">
+      </div>
+
+      <div class="card" id="qDesc">
+        <div class="q-title">شرح یافته <span class="req">*</span></div>
+        <div class="q-help">لطفاً مورد ناایمن مشاهده‌شده را به همراه محل دقیق، تجهیز یا فعالیت مرتبط و شرح وضعیت مشاهده‌شده را به صورت واضح بیان نمایید.</div>
+        <textarea id="desc" maxlength="2000" placeholder="پاسخ شما"></textarea>
+        <div class="counter" id="descCnt">0 / 2000</div>
+      </div>
+
+      <div class="card" id="qUrg">
+        <div class="q-title">به نظر شما مورد مشاهده‌شده به چه میزان فوریتی نیازمند رسیدگی است؟ <span class="req">*</span></div>
+        <div id="urgList" style="margin-top:10px"></div>
+      </div>
+
+      <div class="card" id="qSug">
+        <div class="q-title">پیشنهادات</div>
+        <div class="q-help">در صورت داشتن پیشنهاد یا راهکار برای رفع مورد ناایمن، می‌توانید آن را در این قسمت درج نمایید.</div>
+        <textarea id="sug" maxlength="2000" placeholder="پاسخ شما"></textarea>
+        <div class="counter" id="sugCnt">0 / 2000</div>
+      </div>
+
+      <div class="card" id="qPhoto">
+        <div class="q-title">عکس (اختیاری)</div>
+        <div class="q-help">در صورت تمایل می‌توانید حداکثر یک عکس از مورد مشاهده‌شده ضمیمه کنید.</div>
+        <div class="photo-row"><button class="btn btn-photo" id="photoBtn" type="button" onclick="document.getElementById('photoInput').click()">📷 انتخاب یا گرفتن عکس</button></div>
+        <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="onPhoto(this)">
+        <div class="thumb" id="thumb" style="display:none"><img id="thumbImg" alt=""><button type="button" onclick="removePhoto()" aria-label="حذف عکس">✕</button></div>
+      </div>
+
+      <!-- فیلد مخفی ضد ربات: کاربر واقعی هرگز آن را نمی‌بیند -->
+      <div class="hp" aria-hidden="true"><label>وب‌سایت<input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+      <button class="btn btn-submit" id="submitBtn" type="button" onclick="submitReport()">ارسال گزارش</button>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    var KEY = new URLSearchParams(location.search).get('k') || '';
+    var cfg = null, photoB64 = '', sending = false;
+    var sel = { location: '', kind: '', urgency: '' };
+
+    function show(id) {
+      ['stLoading', 'stBadKey', 'stDisabled', 'stNet', 'stDone', 'formArea'].forEach(function(x) { document.getElementById(x).style.display = (x === id) ? 'block' : 'none'; });
+      window.scrollTo(0, 0);
+    }
+
+    function init() {
+      show('stLoading');
+      if (!KEY) { show('stBadKey'); return; }
+      rawPost({ action: 'public.report.config', payload: { key: KEY } }, 30000).then(function(res) {
+        if (!res.success) { show(res.code === 'BAD_KEY' ? 'stBadKey' : 'stNet'); return; }
+        if (!res.data.enabled) { show('stDisabled'); return; }
+        cfg = res.data; buildForm(); show('formArea');
+      }).catch(function() { show('stNet'); });
+    }
+
+    function radioList(boxId, list, group, otherId, cls) {
+      var box = document.getElementById(boxId); box.innerHTML = '';
+      list.forEach(function(o) {
+        var lab = document.createElement('label'); lab.className = 'opt' + (cls ? ' ' + cls + o.code : '');
+        var inp = document.createElement('input'); inp.type = 'radio'; inp.name = group;
+        var txt = document.createElement('span'); txt.appendChild(document.createTextNode(o.label));
+        if (o.description) { var sm = document.createElement('small'); sm.textContent = o.description; txt.appendChild(sm); }
+        inp.addEventListener('change', function() {
+          sel[group] = (group === 'urgency') ? o.code : o.label;
+          box.querySelectorAll('.opt').forEach(function(x) { x.classList.remove('sel'); }); lab.classList.add('sel');
+          if (otherId) document.getElementById(otherId).style.display = o.isOther ? 'block' : 'none';
+          document.getElementById('q' + (group === 'location' ? 'Location' : group === 'kind' ? 'Kind' : 'Urg')).style.outline = '';
+        });
+        lab.appendChild(inp); lab.appendChild(txt); box.appendChild(lab);
+      });
+    }
+
+    function buildForm() {
+      radioList('locList', cfg.locations, 'location', 'locOther');
+      radioList('kindList', cfg.kinds, 'kind', 'kindOther');
+      radioList('urgList', cfg.urgencies, 'urgency', null, 'urg-');
+      document.getElementById('desc').maxLength = cfg.maxText; document.getElementById('sug').maxLength = cfg.maxText;
+      document.getElementById('descCnt').textContent = '0 / ' + cfg.maxText; document.getElementById('sugCnt').textContent = '0 / ' + cfg.maxText;
+    }
+    document.getElementById('desc').addEventListener('input', function() { document.getElementById('descCnt').textContent = this.value.length + ' / ' + (cfg ? cfg.maxText : 2000); this.classList.remove('invalid-field'); });
+    document.getElementById('sug').addEventListener('input', function() { document.getElementById('sugCnt').textContent = this.value.length + ' / ' + (cfg ? cfg.maxText : 2000); });
+
+    // ---------- عکس (حداکثر یکی) ----------
+    function onPhoto(input) {
+      var f = input.files && input.files[0]; input.value = '';
+      if (!f) return;
+      var img = new Image();
+      img.onload = function() {
+        var scale = Math.min(1, 1024 / img.width), c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src);
+        var b64 = c.toDataURL('image/jpeg', 0.6).split(',')[1];
+        if (b64.length > 850000) { showErr('حجم عکس زیاد است؛ عکس دیگری انتخاب کنید.'); return; }
+        photoB64 = b64; document.getElementById('thumbImg').src = 'data:image/jpeg;base64,' + b64;
+        document.getElementById('thumb').style.display = 'block'; document.getElementById('photoBtn').textContent = '📷 تغییر عکس';
+      };
+      img.onerror = function() { showErr('فایل انتخاب‌شده تصویر معتبری نیست.'); };
+      img.src = URL.createObjectURL(f);
+    }
+    function removePhoto() { photoB64 = ''; document.getElementById('thumb').style.display = 'none'; document.getElementById('photoBtn').textContent = '📷 انتخاب یا گرفتن عکس'; }
+
+    // ---------- ارسال ----------
+    function showErr(msg) { var e = document.getElementById('errBox'); e.textContent = msg; e.style.display = 'block'; e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    function clearErr() { document.getElementById('errBox').style.display = 'none'; }
+    function markBad(id) { var el = document.getElementById(id); el.style.outline = '2px solid var(--red)'; el.style.outlineOffset = '2px'; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+
+    function submitReport() {
+      if (sending) return;
+      clearErr();
+      ['qLocation', 'qKind', 'qUrg'].forEach(function(i) { document.getElementById(i).style.outline = ''; });
+      var otherLoc = cfg.locations.filter(function(o) { return o.isOther && o.label === sel.location; }).length, otherKind = cfg.kinds.filter(function(o) { return o.isOther && o.label === sel.kind; }).length;
+      var locOther = document.getElementById('locOther').value.trim(), kindOther = document.getElementById('kindOther').value.trim();
+      var desc = document.getElementById('desc').value.trim();
+      if (!sel.location) { showErr('لطفاً محل مشاهده را انتخاب کنید.'); markBad('qLocation'); return; }
+      if (otherLoc && !locOther) { showErr('لطفاً محل (غیره) را بنویسید.'); document.getElementById('locOther').focus(); return; }
+      if (!sel.kind) { showErr('لطفاً نوع مورد مشاهده‌شده را انتخاب کنید.'); markBad('qKind'); return; }
+      if (otherKind && !kindOther) { showErr('لطفاً نوع مورد (غیره) را بنویسید.'); document.getElementById('kindOther').focus(); return; }
+      if (desc.length < 3) { showErr('لطفاً شرح یافته را بنویسید.'); var d = document.getElementById('desc'); d.classList.add('invalid-field'); d.scrollIntoView({ behavior: 'smooth', block: 'center' }); d.focus(); return; }
+      if (!sel.urgency) { showErr('لطفاً فوریت را انتخاب کنید.'); markBad('qUrg'); return; }
+      sending = true;
+      var btn = document.getElementById('submitBtn'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> در حال ارسال...';
+      rawPost({ action: 'public.report.submit', payload: {
+        key: KEY, location: sel.location, locationOther: otherLoc ? locOther : '', kind: sel.kind, kindOther: otherKind ? kindOther : '',
+        description: desc, urgency: sel.urgency, suggestions: document.getElementById('sug').value.trim(), photo: photoB64, website: document.getElementById('website').value
+      } }, 60000).then(function(res) {
+        sending = false; btn.disabled = false; btn.textContent = 'ارسال گزارش';
+        if (res.success) { show('stDone'); return; }
+        if (res.code === 'BAD_KEY') { show('stBadKey'); return; }
+        if (res.code === 'DISABLED') { show('stDisabled'); return; }
+        showErr(res.error || 'ارسال انجام نشد؛ دوباره تلاش کنید.');
+      }).catch(function() {
+        sending = false; btn.disabled = false; btn.textContent = 'ارسال گزارش';
+        showErr('ارسال انجام نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید. (اطلاعات واردشده حفظ شده است.)');
+      });
+    }
+
+    function resetForm() {
+      sel = { location: '', kind: '', urgency: '' }; photoB64 = ''; removePhoto();
+      ['desc', 'sug', 'locOther', 'kindOther', 'website'].forEach(function(i) { document.getElementById(i).value = ''; });
+      document.getElementById('descCnt').textContent = '0 / ' + cfg.maxText; document.getElementById('sugCnt').textContent = '0 / ' + cfg.maxText;
+      document.getElementById('locOther').style.display = 'none'; document.getElementById('kindOther').style.display = 'none';
+      buildForm(); clearErr(); show('formArea');
+    }
+
+    init();
+  </script>
+</body>
+</html>
