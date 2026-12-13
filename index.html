@@ -273,6 +273,10 @@
           <i class="fa-solid fa-triangle-exclamation" style="color:#E74C3C;"></i>
           <span>بازرسی‌های انجام‌نشده</span>
         </a>
+        <a href="ref-lists.html" class="grid-btn" id="adminRefs" style="display:none;">
+          <i class="fa-solid fa-list-check" style="color:#8e44ad;"></i>
+          <span>کارخانه‌ها و انواع انبار</span>
+        </a>
         <a href="report.html" class="grid-btn" id="adminReport" style="display:none;">
           <i class="fa-solid fa-file-invoice"></i>
           <span>گزارشات</span>
@@ -365,6 +369,7 @@
       if (role === 'admin') {
         document.getElementById('adminUsers').style.display = 'flex';
         document.getElementById('adminLogs').style.display = 'flex';
+        document.getElementById('adminRefs').style.display = 'flex';
       } else {
         document.getElementById('adminUsers').style.display = 'none';
         document.getElementById('adminLogs').style.display = 'none';
