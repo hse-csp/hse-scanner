@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1e3c72">
+  <title>کارخانه‌ها و انواع انبار</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/favicon-32.png">
+  <link href="assets/vazirmatn/Vazirmatn.css" rel="stylesheet">
+  <link rel="stylesheet" href="assets/fa/css/all.min.css">
+  <style>
+    :root {
+      --copper-main: #E67E22;      
+      --copper-dark: #C0611A;      
+      --copper-light: #FAD7A8;     
+      --copper-bg: #F5F7FA;        
+      --text-dark: #2C3E50;        
+      --text-muted: #7F8C8D;
+      
+      --status-green: #27ae60;
+      --status-red: #e74c3c;
+      --status-orange: #f39c12;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Vazirmatn', Tahoma, sans-serif; }
+    
+    body { 
+      background-color: var(--copper-bg); 
+      color: var(--text-dark);
+      padding: 0 0 100px 0; 
+      min-height: 100vh;
+    }
+
+    /* بخش ثابت بالا */
+    .sticky-top {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--copper-bg);
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--copper-dark), var(--copper-main));
+      color: #fff;
+      padding: 16px 20px;
+      border-radius: 0 0 24px 24px;
+      box-shadow: 0 4px 15px rgba(230, 126, 34, 0.3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header h1 { font-size: 18px; font-weight: 700; }
+    
+    .back-btn { 
+      background: rgba(255,255,255,0.2); 
+      border: none; color: #fff; 
+      padding: 8px 14px; 
+      border-radius: 8px; 
+      cursor: pointer; 
+      font-family: inherit;
+      font-size: 13px;
+      display: flex; 
+      align-items: center; 
+      gap: 6px;
+    }
+
+    /* نوار پیشرفت */
+    .progress-container {
+      background: #fff;
+      padding: 12px 20px;
+      border-bottom: 1px solid #eee;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+    }
+    .progress-header { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; color: var(--text-muted); font-weight: 700; }
+    .progress-bar { height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--copper-main), var(--copper-dark)); width: 0%; transition: width 0.3s; }
+
+    .container { padding: 16px; max-width: 600px; margin: 0 auto; }
+
+    /* کارت‌ها */
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+      border: 1px solid rgba(230, 126, 34, 0.1);
+    }
+
+    .card-title {
+      font-size: 15px; font-weight: 700; color: var(--copper-dark);
+      margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+      border-bottom: 1px dashed var(--copper-light); padding-bottom: 10px;
+    }
+
+    /* اطلاعات تجهیز */
+    .info-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f0f0f0; font-size: 13px; }
+    .info-row:last-child { border-bottom: none; }
+    .info-row .label { color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+    .info-row .value { font-weight: 700; color: var(--text-dark); }
+
+    /* آیتم‌های چک‌لیست */
+    .item {
+      background: #F8FAFC; border: 1px solid #e2e8f0;
+      border-radius: 12px; padding: 16px; margin-bottom: 12px;
+      transition: all 0.3s;
+    }
+    
+    .item-name {
+      font-size: 14px; font-weight: 700; margin-bottom: 12px; color: var(--text-dark);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    
+    .status-buttons { display: flex; gap: 8px; }
+    
+    .status-btn {
+      flex: 1; padding: 10px 4px; border: 1px solid #e2e8f0; background: #fff;
+      border-radius: 8px; font-family: inherit; font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: all 0.2s; color: var(--text-muted);
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    
+    /* رنگ‌های فعال دکمه‌ها */
+    .status-btn.salem.active { background: var(--status-green); color: #fff; border-color: var(--status-green); }
+    .status-btn.defective.active { background: var(--status-red); color: #fff; border-color: var(--status-red); }
+    .status-btn.repair.active { background: var(--status-orange); color: #fff; border-color: var(--status-orange); }
+
+    /* وضعیت نهایی */
+    .final-section { background: #FFF9F0; border: 2px dashed var(--copper-main); }
+    .final-section .card-title { color: var(--copper-main); border-bottom: none; margin-bottom: 8px; padding-bottom: 0; }
+
+    /* دوربین و عکس */
+    .photo-box { text-align: center; }
+    #cameraPreview { width: 100%; border-radius: 12px; display: none; background: #000; margin-bottom: 12px; }
+    #capturedPhoto { max-width: 100%; max-height: 200px; object-fit: contain; border-radius: 12px; display: none; margin-bottom: 12px; }
+    
+    .photo-btn { width: 100%; padding: 14px; border-radius: 10px; border: none; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; }
+    .btn-take { background: #34495e; color: #fff; }
+    .btn-capture { background: var(--status-red); color: #fff; }
+    .btn-cancel { background: #999; color: #fff; margin-top: 8px; }
+    .btn-change { background: var(--status-green); color: #fff; }
+
+    /* یادداشت */
+    .notes-box textarea {
+      width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 10px; 
+      font-family: inherit; font-size: 14px; resize: vertical; min-height: 80px; background: #F8FAFC;
+    }
+    .notes-box textarea:focus { outline: none; border-color: var(--copper-main); background: #fff; }
+
+    /* دکمه ثبت پایین صفحه */
+    .fixed-bottom {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #fff; padding: 16px; box-shadow: 0 -4px 15px rgba(0,0,0,0.05);
+      border-radius: 24px 24px 0 0; z-index: 100;
+    }
+    .submit-btn {
+      width: 100%; padding: 16px; border-radius: 50px; border: none;
+      background: linear-gradient(135deg, var(--copper-main), var(--copper-dark));
+      color: #fff; font-family: inherit; font-size: 16px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 6px 15px rgba(230, 126, 34, 0.4);
+      transition: all 0.3s;
+      display: flex; justify-content: center; align-items: center; gap: 8px;
+    }
+    .submit-btn:disabled { background: #ccc; box-shadow: none; cursor: not-allowed; }
+
+    /* Bottom Sheet */
+    .bottom-sheet-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 200; display: none; opacity: 0; transition: opacity 0.3s; }
+    .bottom-sheet-overlay.show { display: block; opacity: 1; }
+    .bottom-sheet { position: fixed; bottom: -100%; left: 0; right: 0; background: #fff; border-radius: 24px 24px 0 0; padding: 24px 20px; z-index: 201; transition: bottom 0.3s ease-in-out; box-shadow: 0 -4px 20px rgba(0,0,0,0.1); }
+    .bottom-sheet.show { bottom: 0; }
+    .sheet-handle { width: 40px; height: 5px; background: #ddd; border-radius: 5px; margin: 0 auto 20px auto; }
+    .sheet-title { font-size: 18px; font-weight: 800; color: var(--copper-dark); margin-bottom: 16px; text-align: center; }
+    .summary-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; font-size: 14px; }
+    .summary-row:last-of-type { border-bottom: none; margin-bottom: 20px; }
+    .btn-confirm-submit { width: 100%; padding: 16px; border-radius: 12px; border: none; background: var(--status-green); color: #fff; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; }
+    .btn-confirm-submit:disabled { background: #ccc; cursor: not-allowed; }
+    .btn-cancel-submit { width: 100%; padding: 16px; border-radius: 12px; border: none; background: #f0f0f0; color: var(--text-dark); font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+    
+    .loading-box { text-align: center; padding: 40px 20px; color: #666; font-size: 15px; }
+  
+    .hsec-title { font-size: 14px; font-weight: 800; color: var(--copper-dark); display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px dashed var(--copper-light); }
+    .hsec-title small { font-size: 11px; color: var(--text-muted); font-weight: 700; }
+    .hitem .item-name { justify-content: flex-start; gap: 6px; line-height: 1.9; font-weight: 600; }
+    .hitem .num { color: var(--copper-main); font-weight: 800; flex-shrink: 0; }
+    .hitem.missing { border-color: var(--status-red); background: #FFF5F5; }
+    .hlabel { font-size: 13px; font-weight: 800; color: var(--text-dark); background: #FEF5E7; border-radius: 10px; padding: 10px 12px; margin: 4px 0 12px; line-height: 1.9; }
+    .thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+    .thumb { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: #eee; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .thumb button { position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; border: 0; border-radius: 50%; background: rgba(0,0,0,.65); color: #fff; cursor: pointer; font-size: 12px; }
+    .photo-actions { display: flex; gap: 8px; }
+    .photo-actions .photo-btn { padding: 12px; font-size: 13px; }
+    .btn-gallery { background: #7f8c8d; color: #fff; }
+    .photo-hint { font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 8px; }
+    .form-card { cursor: default; }
+    .form-card h3 { font-size: 16px; color: var(--text-dark); margin-bottom: 6px; }
+    .form-card p { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.8; }
+    .form-meta { display: flex; gap: 12px; font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
+    .form-meta span { display: flex; align-items: center; gap: 5px; }
+    .big-btn { width: 100%; padding: 14px; border: 0; border-radius: 12px; background: linear-gradient(135deg, var(--copper-main), var(--copper-dark)); color: #fff; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; }
+    .big-btn.secondary { background: #f0f0f0; color: var(--text-dark); }
+    .empty-state { text-align: center; padding: 40px 20px; color: #999; font-size: 14px; line-height: 2; }
+    .empty-state i { font-size: 36px; display: block; margin-bottom: 10px; color: #ddd; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .chip { background: #FEF5E7; color: var(--copper-dark); border-radius: 20px; padding: 4px 10px; font-size: 11px; font-weight: 700; }
+    .chip.none { background: #f0f0f0; color: #999; }
+    .badge-off { background: #FDEDEC; color: var(--status-red); border-radius: 20px; padding: 2px 10px; font-size: 11px; font-weight: 700; margin-right: 8px; }
+    .row-actions { display: flex; gap: 8px; }
+    .row-actions .big-btn { padding: 11px; font-size: 13px; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 300; display: none; align-items: flex-end; justify-content: center; }
+    .modal-overlay.show { display: flex; }
+    .modal-box { background: #fff; border-radius: 24px 24px 0 0; width: 100%; max-width: 600px; max-height: 85vh; display: flex; flex-direction: column; padding: 20px; }
+    .modal-box h3 { color: var(--copper-dark); font-size: 16px; margin-bottom: 12px; text-align: center; }
+    .user-list { overflow-y: auto; flex: 1; margin: 10px 0; border: 1px solid #eee; border-radius: 12px; }
+    .user-opt { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #f3f3f3; font-size: 13px; cursor: pointer; }
+    .user-opt:last-child { border-bottom: 0; }
+    .user-opt input { width: 20px; height: 20px; accent-color: var(--copper-main); }
+    .user-opt small { color: var(--text-muted); margin-right: auto; }
+    .search-input { width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 10px; font-family: inherit; font-size: 14px; }
+    .bar-row { display: flex; gap: 8px; margin-bottom: 4px; }
+    .bar-row button { flex: 1; padding: 8px; border: 0; border-radius: 8px; background: #f0f0f0; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .jump-btn { background: none; border: 0; color: var(--copper-dark); font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; padding: 0; text-decoration: underline; }
+
+    .toast-container, #toast-container { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 999; display: flex; flex-direction: column; gap: 8px; }
+    .toast { background: #333; color: #fff; padding: 12px 20px; border-radius: 10px; font-size: 13px; font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+    .toast.success { background: var(--status-green); } .toast.error { background: var(--status-red); } .toast.info { background: #3498db; }
+  
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tabs button { flex: 1; padding: 12px 8px; border: 0; border-radius: 12px; background: #fff; font-family: inherit; font-size: 13px; font-weight: 800; color: var(--text-muted); cursor: pointer; box-shadow: 0 1px 6px rgba(0,0,0,.06); }
+    .tabs button.active { background: var(--copper-main); color: #fff; }
+    .add-row { display: flex; gap: 8px; }
+    .add-row input { flex: 1; padding: 13px 14px; border: 1px solid #dfe3ea; border-radius: 12px; font-family: inherit; font-size: 14px; }
+    .add-row button { padding: 0 18px; border: 0; border-radius: 12px; background: #27ae60; color: #fff; font-family: inherit; font-weight: 800; font-size: 14px; cursor: pointer; }
+    .ref-item { background: #fff; border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.05); display: flex; align-items: center; gap: 10px; }
+    .ref-item.off { opacity: .55; background: #f7f7f7; }
+    .ref-num { width: 28px; height: 28px; border-radius: 50%; background: #FEF5E7; color: var(--copper-dark); font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .ref-main { flex: 1; min-width: 0; }
+    .ref-label { font-size: 14px; font-weight: 800; color: var(--text-dark); word-break: break-word; }
+    .ref-code { font-size: 11px; color: #999; direction: ltr; text-align: right; font-family: monospace; }
+    .ref-actions { display: flex; gap: 4px; }
+    .ref-actions button { width: 34px; height: 34px; border: 0; border-radius: 9px; background: #f0f0f0; cursor: pointer; font-size: 13px; color: #444; }
+    .ref-actions button:disabled { opacity: .35; cursor: default; }
+    .rn-input { width: 100%; padding: 13px; border: 1px solid #dfe3ea; border-radius: 12px; font-family: inherit; font-size: 14px; margin: 8px 0 12px; }
+</style>
+  <script src="pwa.js" defer></script>
+</head>
+<body>
+  <div class="sticky-top">
+    <header class="header">
+      <h1><i class="fa-solid fa-list-check"></i> کارخانه‌ها و انواع انبار</h1>
+      <button class="back-btn" onclick="history.length > 1 ? history.back() : location.href='index.html'"><i class="fa-solid fa-arrow-right"></i> بازگشت</button>
+    </header>
+  </div>
+  <div class="container">
+    <div class="card" style="font-size:12px;color:var(--text-muted);line-height:2.1">
+      مقادیر این لیست‌ها در منوی کشویی چک‌لیست‌ها و تجهیزات نمایش داده می‌شود و بازرس فقط از میان آن‌ها انتخاب می‌کند. هر مقدار یک <b>کد ثابت</b> دارد؛ با تغییر نام، گزارش‌های قبلی به‌هم نمی‌ریزند. مقدار حذف نمی‌شود؛ فقط <b>غیرفعال</b> می‌شود تا از انتخاب‌های جدید خارج شود و سابقه حفظ شود.
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div class="card">
+      <div class="card-title"><i class="fa-solid fa-plus"></i> <span id="addTitle">افزودن مقدار جدید</span></div>
+      <div class="add-row"><input id="newLabel" maxlength="60" placeholder="نام مقدار جدید..."><button id="addBtn" onclick="addItem()">افزودن</button></div>
+    </div>
+    <div id="items"><div class="card"><div class="loading-box">در حال دریافت...</div></div></div>
+  </div>
+
+  <div class="modal-overlay" id="renameModal" onclick="if(event.target===this)closeRename()">
+    <div class="modal-box">
+      <h3>تغییر نام</h3>
+      <div style="font-size:12px;color:var(--text-muted);line-height:2">کد <b id="rnCode" dir="ltr"></b> ثابت می‌ماند. اگر این مقدار روی تجهیزات ثبت شده باشد، نام آن‌ها هم به‌روز می‌شود.</div>
+      <input class="rn-input" id="rnInput" maxlength="60">
+      <button class="big-btn" id="rnSave" onclick="saveRename()"><i class="fa-solid fa-floppy-disk"></i> ذخیره</button>
+      <button class="big-btn secondary" style="margin-top:8px" onclick="closeRename()">انصراف</button>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="common.js"></script>
+  <script>
+    var token = getToken(), lists = [], current = '', renaming = null;
+
+    (function init() {
+      if (!token) { goToLogin(); return; }
+      if (localStorage.getItem('role') !== 'admin') { alert('این بخش مخصوص مدیر سیستم است.'); location.replace('index.html'); return; }
+      load();
+      document.getElementById('newLabel').addEventListener('keypress', function(e) { if (e.key === 'Enter') addItem(); });
+    })();
+
+    function load() {
+      return apiCall({ action: 'ref.lists', token: token, payload: {} }).then(function(res) {
+        if (!res.success) { showToast(res.error || 'خطا', 'error'); return; }
+        lists = res.data.lists;
+        if (!current || !lists.some(function(l) { return l.key === current; })) current = lists.length ? lists[0].key : '';
+        render();
+      }).catch(function() { showToast('خطا در ارتباط با سرور.', 'error'); });
+    }
+
+    function curList() { return lists.filter(function(l) { return l.key === current; })[0]; }
+
+    function render() {
+      var tabs = document.getElementById('tabs'); tabs.innerHTML = '';
+      lists.forEach(function(l) {
+        var b = document.createElement('button'); b.textContent = l.title + ' (' + toFa(l.items.filter(function(i) { return i.isActive; }).length) + ')';
+        if (l.key === current) b.className = 'active';
+        b.addEventListener('click', function() { current = l.key; render(); });
+        tabs.appendChild(b);
+      });
+      var L = curList(), box = document.getElementById('items'); box.innerHTML = '';
+      if (!L) { box.innerHTML = '<div class="card"><div class="empty-state"><i class="fa-solid fa-list"></i>لیستی تعریف نشده است.<br>تابع setupForms() را در Apps Script اجرا کنید.</div></div>'; return; }
+      document.getElementById('addTitle').textContent = 'افزودن به «' + L.title + '»';
+      if (!L.items.length) { box.innerHTML = '<div class="card"><div class="empty-state"><i class="fa-solid fa-list"></i>هنوز مقداری ثبت نشده است.</div></div>'; return; }
+      L.items.forEach(function(it, idx) {
+        var row = document.createElement('div'); row.className = 'ref-item' + (it.isActive ? '' : ' off');
+        var num = document.createElement('div'); num.className = 'ref-num'; num.textContent = toFa(idx + 1);
+        var main = document.createElement('div'); main.className = 'ref-main';
+        var lab = document.createElement('div'); lab.className = 'ref-label'; lab.textContent = it.label;
+        if (!it.isActive) { var off = document.createElement('span'); off.className = 'badge-off'; off.textContent = 'غیرفعال'; lab.appendChild(off); }
+        var code = document.createElement('div'); code.className = 'ref-code'; code.textContent = it.code;
+        main.appendChild(lab); main.appendChild(code);
+        var acts = document.createElement('div'); acts.className = 'ref-actions';
+        function btn(icon, title, fn, disabled) { var b = document.createElement('button'); b.type = 'button'; b.title = title; b.innerHTML = '<i class="fa-solid ' + icon + '"></i>'; b.disabled = !!disabled; b.addEventListener('click', fn); acts.appendChild(b); }
+        btn('fa-arrow-up', 'بالا', function() { move(it.code, 'up'); }, idx === 0);
+        btn('fa-arrow-down', 'پایین', function() { move(it.code, 'down'); }, idx === L.items.length - 1);
+        btn('fa-pen', 'تغییر نام', function() { openRename(it); });
+        btn(it.isActive ? 'fa-eye-slash' : 'fa-eye', it.isActive ? 'غیرفعال‌سازی' : 'فعال‌سازی', function() { toggle(it); });
+        row.appendChild(num); row.appendChild(main); row.appendChild(acts); box.appendChild(row);
+      });
+    }
+
+    function call(action, payload, okMsg) {
+      return apiCall({ action: action, token: token, payload: payload }).then(function(res) {
+        if (res.success) { if (okMsg) showToast(okMsg, 'success'); return load().then(function() { return res; }); }
+        showToast(res.error || 'خطا', 'error'); return res;
+      }).catch(function() { showToast('خطا در ارتباط با سرور.', 'error'); });
+    }
+
+    function addItem() {
+      var inp = document.getElementById('newLabel'), label = inp.value.trim();
+      if (label.length < 2) { showToast('نام باید حداقل ۲ کاراکتر باشد.', 'error'); return; }
+      document.getElementById('addBtn').disabled = true;
+      call('ref.add', { listKey: current, label: label }, 'افزوده شد.').then(function(res) {
+        document.getElementById('addBtn').disabled = false;
+        if (res && res.success) inp.value = '';
+      });
+    }
+    function move(code, dir) { call('ref.move', { code: code, direction: dir }); }
+    function toggle(it) {
+      if (it.isActive && !confirm('«' + it.label + '» غیرفعال شود؟ از منوهای جدید حذف می‌شود ولی سوابق قبلی حفظ می‌ماند.')) return;
+      call('ref.toggle', { code: it.code, isActive: !it.isActive }, it.isActive ? 'غیرفعال شد.' : 'فعال شد.');
+    }
+    function openRename(it) { renaming = it; document.getElementById('rnCode').textContent = it.code; document.getElementById('rnInput').value = it.label; document.getElementById('renameModal').classList.add('show'); setTimeout(function() { document.getElementById('rnInput').select(); }, 50); }
+    function closeRename() { document.getElementById('renameModal').classList.remove('show'); renaming = null; }
+    function saveRename() {
+      var v = document.getElementById('rnInput').value.trim();
+      if (v.length < 2) { showToast('نام باید حداقل ۲ کاراکتر باشد.', 'error'); return; }
+      if (v === renaming.label) { closeRename(); return; }
+      call('ref.rename', { code: renaming.code, label: v }, 'نام تغییر کرد.').then(function(res) { if (res && res.success) closeRename(); });
+    }
+  </script>
+</body>
+</html>
