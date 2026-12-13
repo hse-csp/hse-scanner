@@ -376,11 +376,19 @@
         if (f.type === 'select') {
           inp = document.createElement('select');
           var o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'انتخاب کنید...'; inp.appendChild(o0);
-          (f.options || []).forEach(function(o) { var op = document.createElement('option'); op.value = o; op.textContent = o; inp.appendChild(op); });
+          if (f.choices) {
+            // لیست مرجع (کارخانه / نوع انبار ...): مقدار = کد ثابت، متن = برچسب فعلی
+            f.choices.forEach(function(c) { var op = document.createElement('option'); op.value = c.code; op.textContent = c.label; inp.appendChild(op); });
+          } else (f.options || []).forEach(function(o) { var op = document.createElement('option'); op.value = o; op.textContent = o; inp.appendChild(op); });
         } else { inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 200; }
         inp.style.cssText = 'width:100%;padding:12px;border:1px solid #e2e8f0;border-radius:10px;font-family:inherit;font-size:14px;background:#fff';
         inp.addEventListener('input', function() { fieldVals[f.fieldId] = inp.value; wrap.classList.remove('missing'); inp.style.borderColor = '#e2e8f0'; });
-        wrap.appendChild(lab); wrap.appendChild(inp); box.appendChild(wrap);
+        wrap.appendChild(lab); wrap.appendChild(inp);
+        if (f.choices && !f.choices.length) {
+          var hint = document.createElement('div'); hint.style.cssText = 'font-size:11px;color:var(--status-red);margin-top:6px';
+          hint.textContent = 'هنوز گزینه‌ای برای این فیلد تعریف نشده است؛ به مدیر سیستم اطلاع دهید.'; wrap.appendChild(hint);
+        }
+        box.appendChild(wrap);
       });
     }
     function missingField() {
