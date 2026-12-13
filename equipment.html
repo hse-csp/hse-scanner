@@ -279,7 +279,8 @@
 
       <div class="form-group">
         <label>کارخانه</label>
-        <input type="text" id="inp-plant" placeholder="مثال: کارخانه مرکزی">
+        <select id="inp-plant"><option value="">— بدون کارخانه —</option></select>
+          <div style="font-size:11px;color:#888;margin-top:6px;">کارخانه‌ها را مدیر سیستم در «کارخانه‌ها و انواع انبار» تعریف می‌کند.</div>
       </div>
 
       <div class="form-group" id="capacity-group">
@@ -464,6 +465,10 @@
 
         function addOpt(sel, value, text) { var o = document.createElement('option'); o.value = value; o.textContent = text; sel.appendChild(o); }
         (response.data.plants || []).forEach(function(p) { addOpt(plantSelect, p, p); });
+        var formPlant = document.getElementById('inp-plant'), keep = formPlant.value;      // منوی کشویی فرم تجهیز: فقط کارخانه‌های تعریف‌شده
+        formPlant.innerHTML = '<option value="">— بدون کارخانه —</option>';
+        (response.data.plantList || []).forEach(function(p) { addOpt(formPlant, p.label, p.label); });
+        formPlant.value = keep;
         (response.data.inspectors || []).forEach(function(i) { addOpt(inspSelect, i, i); });
         // بازرس جدید: فقط کاربران فعال سیستم
         (response.data.users || []).forEach(function(u) { addOpt(newInspSelect, u.username, u.username + (u.fullName ? ' - ' + u.fullName : '')); });
@@ -631,7 +636,13 @@
         barcodeInp.value = equip.barcode;
         barcodeInp.disabled = true;
         document.getElementById('inp-location').value = equip.location || '';
-        document.getElementById('inp-plant').value = equip.plant || '';
+        (function() {
+          var sel = document.getElementById('inp-plant'), v = equip.plant || '';
+          if (v && !Array.prototype.some.call(sel.options, function(o) { return o.value === v; })) {      // مقدار قدیمیِ خارج از لیست: فقط برای حفظ، قابل انتخاب مجدد
+            var o = document.createElement('option'); o.value = v; o.textContent = v + ' (خارج از لیست)'; sel.appendChild(o);
+          }
+          sel.value = v;
+        })();
         document.getElementById('inp-assigned-to').value = equip.assignedTo || '';
         
         if (currentTab === 'cylinder') {
